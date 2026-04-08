@@ -1,0 +1,130 @@
+networks:
+  maintenance-network:
+    name: ${NETWORK_NAME}
+    driver: bridge
+
+# Define Volumes
+volumes:
+  dbdata:
+    driver: local
+  redisdata:   # Add this
+    driver: local
+
+services:
+  # PHP Service
+  appmaintenance:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "$APP_CONTAINER_NAME"
+    restart: unless-stopped
+    tty: false
+    environment:
+      SERVICE_NAME: "$APP_CONTAINER_NAME"
+      SERVICE_TAGS: dev
+    working_dir: /var/www
+    command: php-fpm
+    volumes:
+      - ./:/var/www
+      - ./php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    deploy:
+      resources:
+        limits:
+          cpus: "${PHP_CPUS}"
+          memory: "${PHP_MEMORY}"
+    networks:
+      - maintenance-network
+
+  # Nginx Service
+  maintenance-webserver:
+    image: nginx:alpine
+    container_name: "$NGINX_CONTAINER_NAME"
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "127.0.0.1:$APP_PORT:80"
+    volumes:
+      - ./:/var/www
+      - ./nginx/conf.d/:/etc/nginx/conf.d/
+    deploy:
+      resources:
+        limits:
+          cpus: "$NGINX_CPUS"
+          memory: "$NGINX_MEMORY"
+    networks:
+      - maintenance-network
+
+# MySQL Service
+  dbmaintenance:
+    image: mysql:5.7.22
+    container_name: "$DB_CONTAINER_NAME"
+    restart: unless-stopped
+    tty: false
+    ports:
+      - "127.0.0.1:$FORWARD_DB_PORT:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      SERVICE_TAGS: dev
+      SERVICE_NAME: mysql
+    volumes:
+      - dbdata:/var/lib/mysql/
+      - ./mysql/my.cnf:/etc/mysql/my.cnf
+    deploy:
+      resources:
+        limits:
+          cpus: "${MYSQL_CPUS}"
+          memory: "${MYSQL_MEMORY}"
+    networks:
+      - maintenance-network
+
+# Mailhog Service
+
+
+  # Mailhog Service
+  mailhogmaintenance:
+    image: mailhog/mailhog
+    container_name: "$MAILHOG_CONTAINER_NAME"
+    ports:
+      - "$MAIL_FWD_PORT:1026"
+      - "$MAIL_UI_FWD_PORT:8026"
+    deploy:
+      resources:
+        limits:
+          cpus: "$MAILHOG_CPUS"
+          memory: "$MAILHOG_MEMORY"
+    networks:
+      - maintenance-network
+
+# Redis Service
+  redismaintenance:
+    image: redis:latest
+    container_name: "$REDIS_CONTAINER_NAME"
+    ports:
+      - "$REDIS_PORT_FWD:6379"
+    deploy:
+      resources:
+        limits:
+          cpus: "$REDIS_CPUS"
+          memory: "$REDIS_MEMORY"
+    networks:
+      - maintenance-network
+
+# Redis Commander
+
+  # Redis Commander
+  redis-commander-maintenance:
+    image: rediscommander/redis-commander:latest
+    environment:
+      - REDIS_HOSTS=local:$REDIS_CONTAINER_NAME:6379
+    ports:
+      - "$REDIS_CMD_PORT:8086"
+    deploy:
+      resources:
+        limits:
+          cpus: "$REDIS_COMMANDER_CPUS"
+          memory: "$REDIS_COMMANDER_MEMORY"
+    volumes:
+      - redisdata:/data  # add this line
+    networks:
+      - maintenance-network
