@@ -1,0 +1,28 @@
+# MISSION: Property Maintenance SaaS (PMS)
+**Objective:** Architect a Multi-Tenant backend for Property Management.
+**World Rules:** Laravel 11, Sanctum, Service-Repository Pattern, Spatie RBAC.
+
+## QUEST LINE 1: THE FOUNDATION (Module 1-4)
+- **Task 1.1:** [Migration] Build physical hierarchy: Property -> Block -> Floor -> Unit.
+- **Task 1.2:** [Identity] Implement Spatie Roles & Permissions (Admin, Manager, Resident, Employee).
+- **Task 1.3:** [Occupancy] Build Unit-User history pivot (UnitUser).
+- **Task 1.4:** [Profile] Extend User to EmployeeProfile for designation mapping.
+
+## QUEST LINE 2: OPERATIONS & MAINTENANCE (Module 5-8)
+- **Task 2.1:** [Assets] Facility mapping & Physical Asset tracking.
+- **Task 2.2:** [Tickets] Resident complaint system & Category-Role auto-suggest logic.
+- **Task 2.3:** [Work Orders] Employee task execution & status lifecycle.
+- **Task 2.4:** [Cron] Scheduled Maintenance engine (Frequency logic).
+
+## QUEST LINE 3: THE COFFERS (Module 9)
+- **Task 3.1:** [Accounting] Expense tracking (Property vs Asset level).
+- **Task 3.2:** [Billing] Monthly maintenance charge generation logic.
+- **Task 3.3:** [Ledger] Payment processing & Balance tracking.
+
+## BOSS LEVEL: SYSTEM LAYER (Module 10)
+- **Final Task:** Polymorphic Activity Logging & Global Notification System.
+
+## REWARD (Definition of Done):
+- All endpoints return standardized JSON.
+- 100% Repository-based data access.
+- Validated via Postman/Swagger documentation.

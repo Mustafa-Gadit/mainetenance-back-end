@@ -1,0 +1,244 @@
+Project: Property Maintenance & Management System (Multi-Property SaaS Ready)
+
+Objective:
+Build a scalable backend API using Laravel that supports property management for apartments, buildings, and societies. The system must handle structure hierarchy, users, maintenance operations, complaints, scheduling, and finance.
+
+Architecture Guidelines:
+- Use Laravel (latest version)
+- Use RESTful APIs
+- Use Service + Repository pattern
+- Use Laravel Sanctum for authentication
+- Use RBAC (roles & permissions)
+- Use migrations, seeders, factories
+- Use enums/constants for statuses
+- Maintain clean modular structure
+
+-------------------------------------
+MODULE 1: PROPERTY STRUCTURE
+-------------------------------------
+
+Entities:
+- properties (type: building/society)
+- blocks (optional)
+- floors
+- units
+- unit_types
+
+Requirements:
+- A property can have multiple blocks
+- A block can have multiple floors
+- A floor can have multiple units
+- Units must support flats, houses, shops (future-ready)
+- Unit types define size and maintenance differences
+
+-------------------------------------
+MODULE 2: USER MANAGEMENT (RBAC)
+-------------------------------------
+
+Entities:
+- users (single table for all)
+- roles
+- permissions
+- model_has_roles
+
+Requirements:
+- Users can have multiple roles
+- Roles: Admin, Maintenance Manager, Employee, Resident
+- Implement role-based access control
+
+-------------------------------------
+MODULE 3: UNIT OCCUPANCY (OWNER & TENANT)
+-------------------------------------
+
+Entity:
+- unit_user (pivot)
+
+Fields:
+- user_id
+- unit_id
+- role_type (owner, tenant)
+- start_date
+- end_date
+
+Requirements:
+- Maintain ownership and tenancy history
+- Only one active owner/tenant at a time per unit
+- Old records must not be deleted
+
+-------------------------------------
+MODULE 4: EMPLOYEE MANAGEMENT
+-------------------------------------
+
+Entity:
+- employee_profiles
+
+Fields:
+- user_id
+- designation (plumber, electrician, etc.)
+
+Requirements:
+- Support multi-role employees
+- Employees are users with role "Employee"
+
+-------------------------------------
+MODULE 5: FACILITIES & ASSETS
+-------------------------------------
+
+Entities:
+- facilities (gym, lift, generator, etc.)
+- property_facilities (mapping)
+- assets
+
+Requirements:
+- Properties can have dynamic facilities
+- Assets can optionally belong to facilities
+- Assets represent real equipment (e.g. Lift A1)
+
+-------------------------------------
+MODULE 6: TICKETS / COMPLAINTS
+-------------------------------------
+
+Entities:
+- tickets
+- ticket_categories
+- category_role_map
+
+Fields:
+- unit_id
+- created_by
+- assigned_to
+- priority
+- status (open, assigned, in_progress, completed)
+- description
+
+Requirements:
+- Residents can create complaints
+- System suggests employee based on category
+- Manager assigns tickets
+- Status tracking required
+
+-------------------------------------
+MODULE 7: WORK ORDERS
+-------------------------------------
+
+Entity:
+- work_orders
+
+Fields:
+- ticket_id
+- assigned_to
+- start_time
+- end_time
+- status
+
+Requirements:
+- Work orders track execution of tickets
+- Employees update status:
+  assigned → in_progress → completed
+
+-------------------------------------
+MODULE 8: SCHEDULED MAINTENANCE
+-------------------------------------
+
+Entity:
+- maintenance_schedules
+
+Fields:
+- asset_id OR facility_id
+- frequency (daily, weekly, monthly)
+- next_due_date
+- assigned_to
+
+Requirements:
+- Auto-generate tasks (cron-ready)
+- Support recurring maintenance
+
+-------------------------------------
+MODULE 9: FINANCE MANAGEMENT
+-------------------------------------
+
+A. Expenses
+
+Entity:
+- expenses
+
+Fields:
+- property_id
+- facility_id (nullable)
+- asset_id (nullable)
+- title
+- amount
+- invoice_file
+- expense_date
+
+Requirements:
+- Support manual and facility-based expenses
+- Invoice upload required
+
+B. Maintenance Charges
+
+Entity:
+- maintenance_charges
+
+Fields:
+- unit_id
+- month
+- year
+- amount
+- status
+
+Requirements:
+- Monthly charge per unit
+- Based on expenses or fixed logic
+
+C. Payments
+
+Entity:
+- payments
+
+Fields:
+- unit_id
+- amount
+- payment_date
+- method
+- reference
+
+Requirements:
+- Track paid and pending balances
+- Maintain full payment history
+
+-------------------------------------
+MODULE 10: NOTIFICATIONS & LOGS
+-------------------------------------
+
+Entities:
+- notifications
+- activity_logs
+
+Requirements:
+- Notify users on:
+  - ticket assignment
+  - payment dues
+- Log all actions (audit trail)
+
+-------------------------------------
+GENERAL REQUIREMENTS
+-------------------------------------
+
+- Use API Resources for responses
+- Implement validation via Form Requests
+- Use policies for authorization
+- Add pagination for listing APIs
+- Maintain consistent JSON response format
+- Support multi-property (future SaaS)
+
+-------------------------------------
+DELIVERABLES
+-------------------------------------
+
+- Migrations
+- Models with relationships
+- Controllers (API)
+- Services & Repositories
+- Seeders (roles, permissions, sample data)
+- API documentation (Postman/Swagger)
