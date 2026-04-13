@@ -27,4 +27,14 @@ class Unit extends Model
             ->withPivot('role_type', 'start_date', 'end_date')
             ->withTimestamps();
     }
+
+    public function maintenanceCharges()
+    {
+        return $this->hasMany(MaintenanceCharge::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
 }

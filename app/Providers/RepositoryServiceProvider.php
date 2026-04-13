@@ -16,6 +16,10 @@ use App\Repositories\Interfaces\AssetRepositoryInterface;
 use App\Repositories\Interfaces\TicketCategoryRepositoryInterface;
 use App\Repositories\Interfaces\TicketRepositoryInterface;
 use App\Repositories\Interfaces\WorkOrderRepositoryInterface;
+use App\Repositories\Interfaces\MaintenanceScheduleRepositoryInterface;
+use App\Repositories\Interfaces\ExpenseRepositoryInterface;
+use App\Repositories\Interfaces\MaintenanceChargeRepositoryInterface;
+use App\Repositories\Interfaces\PaymentRepositoryInterface;
 use App\Repositories\BaseRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\PropertyRepository;
@@ -29,6 +33,10 @@ use App\Repositories\AssetRepository;
 use App\Repositories\TicketCategoryRepository;
 use App\Repositories\TicketRepository;
 use App\Repositories\WorkOrderRepository;
+use App\Repositories\MaintenanceScheduleRepository;
+use App\Repositories\ExpenseRepository;
+use App\Repositories\MaintenanceChargeRepository;
+use App\Repositories\PaymentRepository;
 use App\Models\User;
 use App\Models\Property;
 use App\Models\Block;
@@ -41,6 +49,10 @@ use App\Models\Asset;
 use App\Models\TicketCategory;
 use App\Models\Ticket;
 use App\Models\WorkOrder;
+use App\Models\MaintenanceSchedule;
+use App\Models\Expense;
+use App\Models\MaintenanceCharge;
+use App\Models\Payment;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -97,6 +109,22 @@ class RepositoryServiceProvider extends ServiceProvider
 
         $this->app->bind(WorkOrderRepositoryInterface::class, function ($app) {
             return new WorkOrderRepository(new WorkOrder());
+        });
+
+        $this->app->bind(MaintenanceScheduleRepositoryInterface::class, function ($app) {
+            return new MaintenanceScheduleRepository(new MaintenanceSchedule());
+        });
+
+        $this->app->bind(ExpenseRepositoryInterface::class, function ($app) {
+            return new ExpenseRepository(new Expense());
+        });
+
+        $this->app->bind(MaintenanceChargeRepositoryInterface::class, function ($app) {
+            return new MaintenanceChargeRepository(new MaintenanceCharge());
+        });
+
+        $this->app->bind(PaymentRepositoryInterface::class, function ($app) {
+            return new PaymentRepository(new Payment());
         });
     }
 

@@ -12,6 +12,10 @@ use App\Http\Controllers\AssetController;
 use App\Http\Controllers\TicketCategoryController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\WorkOrderController;
+use App\Http\Controllers\Api\MaintenanceScheduleController;
+use App\Http\Controllers\Api\ExpenseController;
+use App\Http\Controllers\Api\MaintenanceChargeController;
+use App\Http\Controllers\Api\PaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -45,4 +49,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('work-orders/{work_order}/complete', [WorkOrderController::class, 'complete']);
     Route::post('work-orders/{work_order}/logs', [WorkOrderController::class, 'logStatus']);
     Route::apiResource('work-orders', WorkOrderController::class);
+
+    Route::apiResource('maintenance-schedules', MaintenanceScheduleController::class);
+    Route::apiResource('expenses', ExpenseController::class);
+    Route::apiResource('maintenance-charges', MaintenanceChargeController::class);
+    Route::apiResource('payments', PaymentController::class);
 });

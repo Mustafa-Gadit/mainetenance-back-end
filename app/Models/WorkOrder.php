@@ -10,6 +10,8 @@ class WorkOrder extends Model
     use HasFactory;
 
     protected $fillable = [
+        'title',
+        'maintenance_schedule_id',
         'ticket_id',
         'assigned_to',
         'status',
@@ -26,6 +28,11 @@ class WorkOrder extends Model
     public function ticket()
     {
         return $this->belongsTo(Ticket::class);
+    }
+
+    public function maintenanceSchedule()
+    {
+        return $this->belongsTo(MaintenanceSchedule::class);
     }
 
     public function assignedTo()
